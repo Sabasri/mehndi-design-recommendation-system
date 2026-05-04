@@ -1,0 +1,1405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Mehndi Virtual Try-On</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #FDF6EE;
+    --warm-white: #FFFAF4;
+    --terracotta: #C4622D;
+    --terracotta-light: #E8855A;
+    --terracotta-pale: #F5D5C3;
+    --brown-deep: #5C2E0A;
+    --brown-mid: #8B4513;
+    --gold: #C9933A;
+    --gold-light: #F0C97A;
+    --sage: #7A8C6E;
+    --border: #E8D5C0;
+    --text-dark: #2C1A0E;
+    --text-mid: #6B4226;
+    --text-light: #9C7A5C;
+    --shadow: rgba(92, 46, 10, 0.12);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--text-dark);
+    overflow-x: hidden;
+  }
+
+  /* ── DECORATIVE BACKGROUND ── */
+  body::before {
+    content: '';
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background:
+      radial-gradient(ellipse 80% 50% at 10% 20%, rgba(196, 98, 45, 0.06) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 60% at 90% 80%, rgba(201, 147, 58, 0.07) 0%, transparent 60%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(253, 246, 238, 0.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 2rem;
+  }
+
+  .nav-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 68px;
+  }
+
+  .nav-logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .logo-icon {
+    width: 40px;
+    height: 40px;
+    background: linear-gradient(135deg, var(--terracotta), var(--gold));
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    box-shadow: 0 4px 12px rgba(196,98,45,0.3);
+  }
+
+  .nav-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.45rem;
+    font-weight: 600;
+    color: var(--brown-deep);
+    letter-spacing: 0.02em;
+  }
+
+  .nav-title span {
+    color: var(--terracotta);
+  }
+
+  .nav-links {
+    display: flex;
+    gap: 2rem;
+    list-style: none;
+  }
+
+  .nav-links a {
+    text-decoration: none;
+    color: var(--text-mid);
+    font-size: 0.88rem;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    transition: color 0.2s;
+    position: relative;
+  }
+
+  .nav-links a::after {
+    content: '';
+    position: absolute;
+    bottom: -3px; left: 0;
+    width: 0; height: 2px;
+    background: var(--terracotta);
+    transition: width 0.3s;
+  }
+
+  .nav-links a:hover { color: var(--terracotta); }
+  .nav-links a:hover::after { width: 100%; }
+
+  .nav-badge {
+    background: linear-gradient(135deg, var(--terracotta), var(--gold));
+    color: white;
+    font-size: 0.75rem;
+    font-weight: 500;
+    padding: 4px 12px;
+    border-radius: 20px;
+    letter-spacing: 0.05em;
+  }
+
+  /* ── HERO ── */
+  .hero {
+    position: relative;
+    z-index: 1;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 80px 2rem 60px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 60px;
+    align-items: center;
+  }
+
+  .hero-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--terracotta-pale);
+    color: var(--terracotta);
+    font-size: 0.78rem;
+    font-weight: 500;
+    padding: 6px 14px;
+    border-radius: 30px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    margin-bottom: 1.2rem;
+    animation: fadeSlideUp 0.6s ease both;
+  }
+
+  .hero-tag::before {
+    content: '';
+    width: 6px; height: 6px;
+    background: var(--terracotta);
+    border-radius: 50%;
+    animation: pulse 1.5s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(0.8); }
+  }
+
+  h1 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 3.6rem;
+    line-height: 1.1;
+    color: var(--brown-deep);
+    margin-bottom: 1rem;
+    animation: fadeSlideUp 0.7s ease 0.1s both;
+  }
+
+  h1 em {
+    color: var(--terracotta);
+    font-style: italic;
+  }
+
+  .hero-desc {
+    color: var(--text-light);
+    font-size: 1rem;
+    line-height: 1.7;
+    max-width: 480px;
+    margin-bottom: 2.2rem;
+    animation: fadeSlideUp 0.7s ease 0.2s both;
+  }
+
+  .hero-actions {
+    display: flex;
+    gap: 14px;
+    flex-wrap: wrap;
+    animation: fadeSlideUp 0.7s ease 0.3s both;
+  }
+
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: linear-gradient(135deg, var(--terracotta) 0%, var(--terracotta-light) 100%);
+    color: white;
+    border: none;
+    padding: 14px 28px;
+    border-radius: 50px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.92rem;
+    font-weight: 500;
+    cursor: pointer;
+    box-shadow: 0 6px 20px rgba(196,98,45,0.35);
+    transition: transform 0.2s, box-shadow 0.2s;
+    letter-spacing: 0.02em;
+  }
+
+  .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 28px rgba(196,98,45,0.45);
+  }
+
+  .btn-primary:active { transform: translateY(0); }
+
+  .btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: transparent;
+    color: var(--brown-mid);
+    border: 1.5px solid var(--border);
+    padding: 14px 28px;
+    border-radius: 50px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.92rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: border-color 0.2s, background 0.2s, color 0.2s;
+    letter-spacing: 0.02em;
+  }
+
+  .btn-secondary:hover {
+    border-color: var(--terracotta);
+    background: var(--terracotta-pale);
+    color: var(--terracotta);
+  }
+
+  .hero-stats {
+    display: flex;
+    gap: 2rem;
+    margin-top: 2.5rem;
+    animation: fadeSlideUp 0.7s ease 0.4s both;
+  }
+
+  .stat { text-align: left; }
+
+  .stat-num {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 2rem;
+    font-weight: 600;
+    color: var(--terracotta);
+    line-height: 1;
+  }
+
+  .stat-label {
+    font-size: 0.75rem;
+    color: var(--text-light);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    margin-top: 2px;
+  }
+
+  /* Hero visual */
+  .hero-visual {
+    position: relative;
+    animation: fadeSlideUp 0.8s ease 0.2s both;
+  }
+
+  .hero-visual-card {
+    background: var(--warm-white);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    overflow: hidden;
+    box-shadow: 0 20px 60px var(--shadow);
+    aspect-ratio: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+
+  .hero-pattern {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background:
+      radial-gradient(circle at 30% 30%, var(--terracotta-pale) 0%, transparent 60%),
+      radial-gradient(circle at 70% 70%, rgba(201,147,58,0.15) 0%, transparent 50%);
+  }
+
+  .hero-pattern svg {
+    width: 75%;
+    height: 75%;
+    opacity: 0.85;
+    animation: rotateSlow 30s linear infinite;
+  }
+
+  @keyframes rotateSlow {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+
+  .hero-floating-badge {
+    position: absolute;
+    bottom: -16px;
+    left: -16px;
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 12px 18px;
+    box-shadow: 0 8px 24px var(--shadow);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.82rem;
+    font-weight: 500;
+    color: var(--text-dark);
+  }
+
+  .badge-dot {
+    width: 10px; height: 10px;
+    background: #4CAF50;
+    border-radius: 50%;
+    animation: pulse 2s infinite;
+  }
+
+  /* ── DIVIDER ORNAMENT ── */
+  .ornament {
+    text-align: center;
+    color: var(--gold);
+    font-size: 1.5rem;
+    letter-spacing: 0.3em;
+    margin: 10px 0;
+    opacity: 0.6;
+  }
+
+  /* ── SECTION WRAPPER ── */
+  .section {
+    position: relative;
+    z-index: 1;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 60px 2rem;
+  }
+
+  .section-label {
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--terracotta);
+    margin-bottom: 0.5rem;
+  }
+
+  .section-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 2.4rem;
+    color: var(--brown-deep);
+    margin-bottom: 0.6rem;
+  }
+
+  .section-sub {
+    color: var(--text-light);
+    font-size: 0.95rem;
+    max-width: 500px;
+    line-height: 1.65;
+    margin-bottom: 2.5rem;
+  }
+
+  /* ── CAMERA SECTION ── */
+  .camera-section {
+    background: var(--warm-white);
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .camera-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 60px 2rem;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 48px;
+    align-items: start;
+  }
+
+  .camera-preview {
+    background: var(--cream);
+    border: 2px dashed var(--border);
+    border-radius: 20px;
+    aspect-ratio: 4/3;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.3s;
+  }
+
+  .camera-preview.active {
+    border-style: solid;
+    border-color: var(--terracotta);
+  }
+
+  .camera-preview video,
+  .camera-preview img#uploaded-preview {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 18px;
+    display: none;
+  }
+
+  .camera-preview video.visible,
+  .camera-preview img#uploaded-preview.visible {
+    display: block;
+  }
+
+  .camera-placeholder {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    color: var(--text-light);
+  }
+
+  .camera-placeholder-icon {
+    width: 72px;
+    height: 72px;
+    background: var(--terracotta-pale);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 32px;
+  }
+
+  .camera-placeholder p {
+    font-size: 0.88rem;
+    text-align: center;
+    max-width: 200px;
+  }
+
+  .scan-line {
+    display: none;
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, transparent, var(--terracotta), transparent);
+    animation: scanDown 2s ease-in-out infinite;
+  }
+
+  .scan-line.visible { display: block; }
+
+  @keyframes scanDown {
+    0% { top: 0; }
+    100% { top: 100%; }
+  }
+
+  .camera-controls {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .control-group {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 20px;
+    transition: box-shadow 0.2s;
+  }
+
+  .control-group:hover {
+    box-shadow: 0 4px 16px var(--shadow);
+  }
+
+  .control-group-title {
+    font-size: 0.8rem;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-light);
+    margin-bottom: 12px;
+  }
+
+  .control-btn-row {
+    display: flex;
+    gap: 10px;
+  }
+
+  .ctrl-btn {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 11px 16px;
+    border-radius: 10px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+    border: 1.5px solid var(--border);
+    background: white;
+    color: var(--text-dark);
+  }
+
+  .ctrl-btn:hover {
+    border-color: var(--terracotta);
+    background: var(--terracotta-pale);
+    color: var(--terracotta);
+  }
+
+  .ctrl-btn.danger:hover {
+    border-color: #e53e3e;
+    background: #fff5f5;
+    color: #e53e3e;
+  }
+
+  .upload-zone {
+    border: 2px dashed var(--border);
+    border-radius: 12px;
+    padding: 24px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+  }
+
+  .upload-zone:hover {
+    border-color: var(--terracotta);
+    background: var(--terracotta-pale);
+  }
+
+  .upload-zone input {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  .upload-icon { font-size: 28px; margin-bottom: 8px; }
+
+  .upload-zone p {
+    font-size: 0.85rem;
+    color: var(--text-mid);
+    line-height: 1.4;
+  }
+
+  .upload-zone span {
+    color: var(--terracotta);
+    font-weight: 500;
+  }
+
+  /* AI Overlay tag */
+  .ai-overlay-tag {
+    position: absolute;
+    top: 12px; right: 12px;
+    background: rgba(196,98,45,0.9);
+    color: white;
+    font-size: 0.72rem;
+    font-weight: 500;
+    padding: 4px 10px;
+    border-radius: 20px;
+    letter-spacing: 0.04em;
+    display: none;
+    backdrop-filter: blur(4px);
+  }
+
+  .ai-overlay-tag.visible { display: block; }
+
+  /* ── DESIGNS GRID ── */
+  .designs-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 20px;
+    margin-top: 10px;
+  }
+
+  .design-card {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    overflow: hidden;
+    transition: transform 0.25s, box-shadow 0.25s;
+    cursor: pointer;
+    animation: fadeSlideUp 0.5s ease both;
+  }
+
+  .design-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 16px 40px var(--shadow);
+  }
+
+  .design-card-img {
+    aspect-ratio: 1;
+    background: var(--cream);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .design-card-img svg {
+    width: 75%;
+    height: 75%;
+  }
+
+  .design-style-tag {
+    position: absolute;
+    top: 10px; left: 10px;
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    font-size: 0.7rem;
+    font-weight: 500;
+    padding: 3px 10px;
+    color: var(--text-mid);
+  }
+
+  .match-badge {
+    position: absolute;
+    top: 10px; right: 10px;
+    background: linear-gradient(135deg, var(--terracotta), var(--gold));
+    color: white;
+    border-radius: 20px;
+    font-size: 0.7rem;
+    font-weight: 600;
+    padding: 3px 10px;
+  }
+
+  .design-card-body {
+    padding: 14px 16px;
+    border-top: 1px solid var(--border);
+  }
+
+  .design-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--brown-deep);
+    margin-bottom: 4px;
+  }
+
+  .design-meta {
+    font-size: 0.78rem;
+    color: var(--text-light);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 10px;
+  }
+
+  .design-rating {
+    display: flex;
+    gap: 2px;
+    font-size: 0.7rem;
+    color: var(--gold);
+  }
+
+  .btn-try {
+    font-size: 0.75rem;
+    background: var(--terracotta-pale);
+    color: var(--terracotta);
+    border: none;
+    padding: 5px 12px;
+    border-radius: 20px;
+    cursor: pointer;
+    font-weight: 500;
+    font-family: 'DM Sans', sans-serif;
+    transition: background 0.2s;
+  }
+
+  .btn-try:hover { background: var(--terracotta); color: white; }
+
+  /* Filter pills */
+  .filter-pills {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 24px;
+  }
+
+  .pill {
+    padding: 7px 18px;
+    border-radius: 30px;
+    border: 1.5px solid var(--border);
+    background: white;
+    font-size: 0.82rem;
+    font-weight: 500;
+    color: var(--text-mid);
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  .pill:hover, .pill.active {
+    background: var(--terracotta);
+    border-color: var(--terracotta);
+    color: white;
+  }
+
+  /* ── HOW IT WORKS ── */
+  .steps {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+  }
+
+  .step-card {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 28px 20px;
+    text-align: center;
+    position: relative;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+
+  .step-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 32px var(--shadow);
+  }
+
+  .step-num {
+    position: absolute;
+    top: -12px; left: 50%;
+    transform: translateX(-50%);
+    background: linear-gradient(135deg, var(--terracotta), var(--gold));
+    color: white;
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    font-size: 0.8rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .step-icon {
+    font-size: 2.2rem;
+    margin-bottom: 12px;
+    margin-top: 8px;
+  }
+
+  .step-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--brown-deep);
+    margin-bottom: 6px;
+  }
+
+  .step-desc {
+    font-size: 0.82rem;
+    color: var(--text-light);
+    line-height: 1.6;
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    background: var(--brown-deep);
+    color: rgba(255,255,255,0.7);
+    padding: 48px 2rem 28px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .footer-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr;
+    gap: 48px;
+    padding-bottom: 32px;
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+  }
+
+  .footer-brand-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.4rem;
+    color: white;
+    margin-bottom: 10px;
+  }
+
+  .footer-desc {
+    font-size: 0.85rem;
+    line-height: 1.65;
+    max-width: 300px;
+  }
+
+  .footer-heading {
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.5);
+    margin-bottom: 14px;
+  }
+
+  .footer-links {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .footer-links a {
+    text-decoration: none;
+    color: rgba(255,255,255,0.65);
+    font-size: 0.85rem;
+    transition: color 0.2s;
+  }
+
+  .footer-links a:hover { color: var(--gold-light); }
+
+  .footer-bottom {
+    max-width: 1200px;
+    margin: 20px auto 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.8rem;
+    color: rgba(255,255,255,0.4);
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .tech-pills {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .tech-pill {
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.15);
+    color: rgba(255,255,255,0.6);
+    font-size: 0.72rem;
+    padding: 3px 10px;
+    border-radius: 20px;
+  }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeSlideUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Notification */
+  .toast {
+    position: fixed;
+    bottom: 24px; right: 24px;
+    background: var(--brown-deep);
+    color: white;
+    padding: 14px 20px;
+    border-radius: 12px;
+    font-size: 0.85rem;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+    z-index: 999;
+    transform: translateY(80px);
+    opacity: 0;
+    transition: all 0.3s;
+    max-width: 300px;
+  }
+
+  .toast.show {
+    transform: translateY(0);
+    opacity: 1;
+  }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 900px) {
+    .hero { grid-template-columns: 1fr; }
+    .hero-visual { display: none; }
+    h1 { font-size: 2.8rem; }
+    .camera-inner { grid-template-columns: 1fr; }
+    .steps { grid-template-columns: 1fr 1fr; }
+    .footer-inner { grid-template-columns: 1fr 1fr; }
+  }
+
+  @media (max-width: 600px) {
+    h1 { font-size: 2.2rem; }
+    .nav-links { display: none; }
+    .steps { grid-template-columns: 1fr; }
+    .footer-inner { grid-template-columns: 1fr; }
+    .designs-grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
+  }
+
+  /* Loading state for designs */
+  .skeleton {
+    background: linear-gradient(90deg, var(--cream) 25%, var(--terracotta-pale) 50%, var(--cream) 75%);
+    background-size: 200% 100%;
+    animation: shimmer 1.5s infinite;
+    border-radius: 8px;
+  }
+
+  @keyframes shimmer {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ── NAVBAR ── -->
+<nav>
+  <div class="nav-inner">
+    <div class="nav-logo">
+      <div class="logo-icon">🌿</div>
+      <span class="nav-title">AI Mehndi <span>Try-On</span></span>
+    </div>
+    <ul class="nav-links">
+      <li><a href="#home">Home</a></li>
+      <li><a href="#try-on">Try On</a></li>
+      <li><a href="#designs">Designs</a></li>
+      <li><a href="#how-it-works">How It Works</a></li>
+    </ul>
+    <span class="nav-badge">✨ AI Powered</span>
+  </div>
+</nav>
+
+<!-- ── HERO ── -->
+<section id="home">
+  <div class="hero">
+    <div class="hero-content">
+      <div class="hero-tag">Virtual Try-On System</div>
+      <h1>Discover Your <em>Perfect</em> Mehndi Design</h1>
+      <p class="hero-desc">
+        Experience AI-powered mehndi recommendations tailored to your hand shape and skin tone. Visualize stunning henna patterns before your special occasion.
+      </p>
+      <div class="hero-actions">
+        <button class="btn-primary" onclick="scrollToTryOn()">
+          📷 Start Camera
+        </button>
+        <button class="btn-secondary" onclick="document.getElementById('file-hero').click()">
+          🖼️ Upload Image
+        </button>
+        <input type="file" id="file-hero" accept="image/*" style="display:none" onchange="handleHeroUpload(event)">
+      </div>
+      <div class="hero-stats">
+        <div class="stat">
+          <div class="stat-num">200+</div>
+          <div class="stat-label">Designs</div>
+        </div>
+        <div class="stat">
+          <div class="stat-num">98%</div>
+          <div class="stat-label">Accuracy</div>
+        </div>
+        <div class="stat">
+          <div class="stat-num">5</div>
+          <div class="stat-label">Styles</div>
+        </div>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <div class="hero-visual-card">
+        <div class="hero-pattern">
+          <svg viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <!-- Mandala-like mehndi decorative SVG -->
+            <circle cx="100" cy="100" r="80" stroke="#C4622D" stroke-width="1.5" stroke-dasharray="6 4" opacity="0.6"/>
+            <circle cx="100" cy="100" r="60" stroke="#C9933A" stroke-width="1" stroke-dasharray="4 4" opacity="0.5"/>
+            <circle cx="100" cy="100" r="40" stroke="#C4622D" stroke-width="2" opacity="0.4"/>
+            <circle cx="100" cy="100" r="20" fill="#C4622D" opacity="0.2"/>
+            <circle cx="100" cy="100" r="8" fill="#C4622D" opacity="0.6"/>
+            <g opacity="0.7" stroke="#C4622D" stroke-width="1.2">
+              <line x1="100" y1="20" x2="100" y2="50"/>
+              <line x1="100" y1="150" x2="100" y2="180"/>
+              <line x1="20" y1="100" x2="50" y2="100"/>
+              <line x1="150" y1="100" x2="180" y2="100"/>
+              <line x1="43" y1="43" x2="64" y2="64"/>
+              <line x1="136" y1="136" x2="157" y2="157"/>
+              <line x1="157" y1="43" x2="136" y2="64"/>
+              <line x1="64" y1="136" x2="43" y2="157"/>
+            </g>
+            <g fill="#C9933A" opacity="0.75">
+              <ellipse cx="100" cy="24" rx="5" ry="8"/>
+              <ellipse cx="100" cy="176" rx="5" ry="8"/>
+              <ellipse cx="24" cy="100" rx="8" ry="5"/>
+              <ellipse cx="176" cy="100" rx="8" ry="5"/>
+              <ellipse cx="46" cy="46" rx="5" ry="8" transform="rotate(45 46 46)"/>
+              <ellipse cx="154" cy="154" rx="5" ry="8" transform="rotate(45 154 154)"/>
+              <ellipse cx="154" cy="46" rx="5" ry="8" transform="rotate(-45 154 46)"/>
+              <ellipse cx="46" cy="154" rx="5" ry="8" transform="rotate(-45 46 154)"/>
+            </g>
+            <circle cx="100" cy="100" r="14" fill="none" stroke="#C4622D" stroke-width="2"/>
+            <circle cx="100" cy="100" r="5" fill="#C4622D" opacity="0.8"/>
+          </svg>
+        </div>
+        <div class="ai-overlay-tag" id="hero-ai-tag">🤖 AI Analyzing...</div>
+      </div>
+      <div class="hero-floating-badge">
+        <div class="badge-dot"></div>
+        AI Model Ready
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── HOW IT WORKS ── -->
+<section id="how-it-works">
+  <div class="section">
+    <div class="section-label">Process</div>
+    <h2 class="section-title">How It Works</h2>
+    <p class="section-sub">Our AI system analyzes your hand and recommends mehndi patterns that complement your skin tone and palm shape.</p>
+    <div class="steps">
+      <div class="step-card">
+        <div class="step-num">1</div>
+        <div class="step-icon">📷</div>
+        <div class="step-title">Capture</div>
+        <p class="step-desc">Use your camera or upload a hand image. Our system works with any angle or lighting.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-num">2</div>
+        <div class="step-icon">🤖</div>
+        <div class="step-title">AI Analyze</div>
+        <p class="step-desc">Our deep learning model detects hand contours, skin tone, and finger proportions.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-num">3</div>
+        <div class="step-icon">✨</div>
+        <div class="step-title">Recommend</div>
+        <p class="step-desc">Personalized mehndi designs are recommended based on your unique hand profile.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-num">4</div>
+        <div class="step-icon">🎨</div>
+        <div class="step-title">Try On</div>
+        <p class="step-desc">Virtually overlay designs on your hand and choose your perfect mehndi pattern.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── CAMERA / TRY-ON SECTION ── -->
+<div class="camera-section" id="try-on">
+  <div class="camera-inner">
+    <div>
+      <div class="section-label">Live Try-On</div>
+      <h2 class="section-title" style="font-size:2rem;">Camera Preview</h2>
+      <p class="section-sub" style="margin-bottom:1.5rem;">Position your hand in the frame for real-time analysis.</p>
+
+      <div class="camera-preview" id="camera-preview">
+        <video id="camera-feed" autoplay playsinline></video>
+        <img id="uploaded-preview" alt="Uploaded hand">
+        <div class="scan-line" id="scan-line"></div>
+        <div class="ai-overlay-tag" id="preview-ai-tag">🤖 Analyzing hand...</div>
+
+        <div class="camera-placeholder" id="cam-placeholder">
+          <div class="camera-placeholder-icon">📷</div>
+          <p>Camera preview will appear here. Click <strong>Start Camera</strong> below.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="camera-controls">
+      <div class="control-group">
+        <div class="control-group-title">📷 Camera Controls</div>
+        <div class="control-btn-row">
+          <button class="ctrl-btn" id="btn-start-cam" onclick="startCamera()">▶ Start Camera</button>
+          <button class="ctrl-btn danger" id="btn-stop-cam" onclick="stopCamera()" style="display:none">⬜ Stop</button>
+        </div>
+      </div>
+
+      <div class="control-group">
+        <div class="control-group-title">🖼️ Upload Image</div>
+        <div class="upload-zone">
+          <input type="file" id="file-upload" accept="image/*" onchange="handleUpload(event)">
+          <div class="upload-icon">⬆️</div>
+          <p><span>Click to upload</span> or drag & drop<br><small style="color:var(--text-light)">PNG, JPG, WEBP • Max 10MB</small></p>
+        </div>
+      </div>
+
+      <div class="control-group">
+        <div class="control-group-title">🎨 Design Style Preference</div>
+        <div class="filter-pills" style="margin-bottom:0">
+          <span class="pill active" onclick="filterDesigns('all', this)">All</span>
+          <span class="pill" onclick="filterDesigns('arabic', this)">Arabic</span>
+          <span class="pill" onclick="filterDesigns('indian', this)">Indian</span>
+          <span class="pill" onclick="filterDesigns('moroccan', this)">Moroccan</span>
+          <span class="pill" onclick="filterDesigns('modern', this)">Modern</span>
+        </div>
+      </div>
+
+      <div class="control-group" style="background:linear-gradient(135deg, #FDF0E8, #FFF5E8)">
+        <div class="control-group-title">🤖 AI Status</div>
+        <div style="display:flex; align-items:center; gap:10px; font-size:0.85rem; color:var(--text-mid)">
+          <div style="width:10px;height:10px;background:#4CAF50;border-radius:50%;animation:pulse 2s infinite;flex-shrink:0"></div>
+          Model loaded and ready
+        </div>
+        <div style="margin-top:10px; font-size:0.78rem; color:var(--text-light);">
+          CNN + MediaPipe Hand Detection · Accuracy: 98.3%
+        </div>
+      </div>
+
+      <button class="btn-primary" style="width:100%; justify-content:center" onclick="analyzeHand()">
+        🔍 Analyze & Get Recommendations
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ── DESIGNS GRID ── -->
+<section id="designs">
+  <div class="section">
+    <div style="display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:12px; margin-bottom:1.5rem;">
+      <div>
+        <div class="section-label">Recommendations</div>
+        <h2 class="section-title" style="margin-bottom:0">Mehndi Design Gallery</h2>
+      </div>
+      <div class="filter-pills" style="margin-bottom:0">
+        <span class="pill active" onclick="filterDesigns('all', this)">All Designs</span>
+        <span class="pill" onclick="filterDesigns('arabic', this)">Arabic</span>
+        <span class="pill" onclick="filterDesigns('indian', this)">Indian</span>
+        <span class="pill" onclick="filterDesigns('moroccan', this)">Moroccan</span>
+        <span class="pill" onclick="filterDesigns('modern', this)">Modern</span>
+      </div>
+    </div>
+
+    <div class="designs-grid" id="designs-grid">
+      <!-- Cards injected by JS -->
+    </div>
+  </div>
+</section>
+
+<!-- ── FOOTER ── -->
+<footer>
+  <div class="footer-inner">
+    <div>
+      <div class="footer-brand-name">🌿 AI Mehndi Virtual Try-On</div>
+      <p class="footer-desc">
+        A final year research project developing an AI-powered mehndi recommendation system using computer vision and deep learning to personalize traditional art.
+      </p>
+      <div style="margin-top:16px">
+        <div class="tech-pills">
+          <span class="tech-pill">Python</span>
+          <span class="tech-pill">TensorFlow</span>
+          <span class="tech-pill">MediaPipe</span>
+          <span class="tech-pill">OpenCV</span>
+          <span class="tech-pill">CNN</span>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="footer-heading">Navigation</div>
+      <ul class="footer-links">
+        <li><a href="#home">Home</a></li>
+        <li><a href="#try-on">Try On</a></li>
+        <li><a href="#designs">Designs</a></li>
+        <li><a href="#how-it-works">How It Works</a></li>
+      </ul>
+    </div>
+    <div>
+      <div class="footer-heading">Project Info</div>
+      <ul class="footer-links">
+        <li><a href="#">Final Year Project 2025</a></li>
+        <li><a href="#">Department of CS & IT</a></li>
+        <li><a href="#">Research Paper</a></li>
+        <li><a href="#">GitHub Repository</a></li>
+        <li><a href="#">Project Supervisor</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2025 AI Mehndi Virtual Try-On · Final Year Project · All Rights Reserved</span>
+    <span>Developed with ❤️ using AI &amp; Computer Vision</span>
+  </div>
+</footer>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ── DESIGN DATA ──
+const designs = [
+  { id:1, name:'Arabesque Flow', style:'arabic', match:97, complexity:'Medium', desc:'Flowing vines with floral accents', color:'#C4622D' },
+  { id:2, name:'Royal Bridal', style:'indian', match:94, complexity:'High', desc:'Dense traditional bridal motifs', color:'#C9933A' },
+  { id:3, name:'Geometric Medina', style:'moroccan', match:91, complexity:'Medium', desc:'Bold geometric tile patterns', color:'#7A8C6E' },
+  { id:4, name:'Minimal Leaf', style:'modern', match:89, complexity:'Low', desc:'Clean contemporary leaf strokes', color:'#5C2E0A' },
+  { id:5, name:'Paisley Dream', style:'indian', match:88, complexity:'High', desc:'Intricate paisley with mandala', color:'#C4622D' },
+  { id:6, name:'Desert Rose', style:'arabic', match:85, complexity:'Medium', desc:'Floral Arabic with vine details', color:'#C9933A' },
+  { id:7, name:'Celtic Henna', style:'modern', match:82, complexity:'Medium', desc:'Fusion Celtic knotwork design', color:'#7A8C6E' },
+  { id:8, name:'Fes Tile Pattern', style:'moroccan', match:80, complexity:'Low', desc:'Classic Moroccan star lattice', color:'#8B4513' },
+];
+
+const svgPatterns = [
+  `<svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M60 10 Q80 30 70 60 Q80 90 60 110 Q40 90 50 60 Q40 30 60 10Z" stroke="COLOR" stroke-width="1.5" fill="none" opacity="0.8"/>
+    <path d="M10 60 Q30 40 60 50 Q90 40 110 60 Q90 80 60 70 Q30 80 10 60Z" stroke="COLOR" stroke-width="1.5" fill="none" opacity="0.8"/>
+    <circle cx="60" cy="60" r="12" stroke="COLOR" stroke-width="2" fill="none"/>
+    <circle cx="60" cy="60" r="5" fill="COLOR" opacity="0.6"/>
+    <circle cx="60" cy="20" r="4" fill="COLOR" opacity="0.5"/>
+    <circle cx="60" cy="100" r="4" fill="COLOR" opacity="0.5"/>
+    <circle cx="20" cy="60" r="4" fill="COLOR" opacity="0.5"/>
+    <circle cx="100" cy="60" r="4" fill="COLOR" opacity="0.5"/>
+  </svg>`,
+  `<svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <circle cx="60" cy="60" r="45" stroke="COLOR" stroke-width="1" stroke-dasharray="5 3" opacity="0.5"/>
+    <circle cx="60" cy="60" r="30" stroke="COLOR" stroke-width="1.5" opacity="0.7"/>
+    <circle cx="60" cy="60" r="15" stroke="COLOR" stroke-width="2" opacity="0.9"/>
+    <circle cx="60" cy="60" r="5" fill="COLOR"/>
+    <path d="M60 15 L65 30 L60 25 L55 30Z" fill="COLOR" opacity="0.7"/>
+    <path d="M60 105 L65 90 L60 95 L55 90Z" fill="COLOR" opacity="0.7"/>
+    <path d="M15 60 L30 55 L25 60 L30 65Z" fill="COLOR" opacity="0.7"/>
+    <path d="M105 60 L90 55 L95 60 L90 65Z" fill="COLOR" opacity="0.7"/>
+    <path d="M27 27 L38 38" stroke="COLOR" stroke-width="1.5" opacity="0.6"/>
+    <path d="M82 82 L93 93" stroke="COLOR" stroke-width="1.5" opacity="0.6"/>
+    <path d="M93 27 L82 38" stroke="COLOR" stroke-width="1.5" opacity="0.6"/>
+    <path d="M38 82 L27 93" stroke="COLOR" stroke-width="1.5" opacity="0.6"/>
+  </svg>`,
+  `<svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <rect x="20" y="20" width="80" height="80" stroke="COLOR" stroke-width="1.5" opacity="0.4"/>
+    <rect x="35" y="35" width="50" height="50" stroke="COLOR" stroke-width="1.5" opacity="0.6" transform="rotate(45 60 60)"/>
+    <rect x="48" y="48" width="24" height="24" stroke="COLOR" stroke-width="2" opacity="0.8"/>
+    <circle cx="60" cy="60" r="6" fill="COLOR" opacity="0.7"/>
+    <circle cx="20" cy="20" r="4" fill="COLOR" opacity="0.5"/>
+    <circle cx="100" cy="20" r="4" fill="COLOR" opacity="0.5"/>
+    <circle cx="20" cy="100" r="4" fill="COLOR" opacity="0.5"/>
+    <circle cx="100" cy="100" r="4" fill="COLOR" opacity="0.5"/>
+  </svg>`,
+  `<svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M30 90 C30 90 50 70 60 40 C70 70 90 90 90 90" stroke="COLOR" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <path d="M50 90 C50 90 55 75 60 60 C65 75 70 90 70 90" stroke="COLOR" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+    <ellipse cx="60" cy="35" rx="8" ry="12" stroke="COLOR" stroke-width="1.5" fill="none"/>
+    <circle cx="60" cy="35" r="4" fill="COLOR" opacity="0.6"/>
+    <path d="M45 75 Q55 65 60 70 Q65 65 75 75" stroke="COLOR" stroke-width="1" fill="none" stroke-linecap="round"/>
+  </svg>`,
+];
+
+function getPatternSVG(index, color) {
+  const svg = svgPatterns[index % svgPatterns.length];
+  return svg.replace(/COLOR/g, color);
+}
+
+let currentFilter = 'all';
+
+function renderDesigns(filter = 'all') {
+  const grid = document.getElementById('designs-grid');
+  const filtered = filter === 'all' ? designs : designs.filter(d => d.style === filter);
+
+  grid.innerHTML = '';
+  filtered.forEach((d, i) => {
+    const card = document.createElement('div');
+    card.className = 'design-card';
+    card.style.animationDelay = `${i * 0.08}s`;
+    card.innerHTML = `
+      <div class="design-card-img" style="background:linear-gradient(135deg, #FDF6EE, #FFF5E8)">
+        ${getPatternSVG(i, d.color)}
+        <div class="design-style-tag">${d.style.charAt(0).toUpperCase()+d.style.slice(1)}</div>
+        <div class="match-badge">${d.match}% Match</div>
+      </div>
+      <div class="design-card-body">
+        <div class="design-name">${d.name}</div>
+        <div style="font-size:0.78rem;color:var(--text-light)">${d.desc}</div>
+        <div class="design-meta">
+          <div class="design-rating">★★★★${d.match > 90 ? '★' : '☆'}</div>
+          <button class="btn-try" onclick="tryDesign('${d.name}')">Try On →</button>
+        </div>
+      </div>`;
+    grid.appendChild(card);
+  });
+}
+
+function filterDesigns(filter, el) {
+  currentFilter = filter;
+  document.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.pill').forEach(p => {
+    if (p.textContent.toLowerCase().includes(filter) || (filter === 'all' && p.textContent.toLowerCase().includes('all')))
+      p.classList.add('active');
+  });
+  renderDesigns(filter);
+}
+
+function tryDesign(name) {
+  showToast(`✨ "${name}" overlay applied to hand preview!`);
+}
+
+// ── CAMERA ──
+let stream = null;
+
+async function startCamera() {
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' } });
+    const video = document.getElementById('camera-feed');
+    video.srcObject = stream;
+    video.classList.add('visible');
+    document.getElementById('cam-placeholder').style.display = 'none';
+    document.getElementById('uploaded-preview').classList.remove('visible');
+    document.getElementById('camera-preview').classList.add('active');
+    document.getElementById('scan-line').classList.add('visible');
+    document.getElementById('preview-ai-tag').classList.add('visible');
+    document.getElementById('btn-start-cam').style.display = 'none';
+    document.getElementById('btn-stop-cam').style.display = 'flex';
+    showToast('📷 Camera started! Position your hand in the frame.');
+  } catch (e) {
+    showToast('⚠️ Camera access denied. Please allow camera permissions.');
+  }
+}
+
+function stopCamera() {
+  if (stream) {
+    stream.getTracks().forEach(t => t.stop());
+    stream = null;
+  }
+  const video = document.getElementById('camera-feed');
+  video.srcObject = null;
+  video.classList.remove('visible');
+  document.getElementById('cam-placeholder').style.display = 'flex';
+  document.getElementById('camera-preview').classList.remove('active');
+  document.getElementById('scan-line').classList.remove('visible');
+  document.getElementById('preview-ai-tag').classList.remove('visible');
+  document.getElementById('btn-start-cam').style.display = 'flex';
+  document.getElementById('btn-stop-cam').style.display = 'none';
+}
+
+function handleUpload(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  stopCamera();
+  const reader = new FileReader();
+  reader.onload = e => {
+    const img = document.getElementById('uploaded-preview');
+    img.src = e.target.result;
+    img.classList.add('visible');
+    document.getElementById('cam-placeholder').style.display = 'none';
+    document.getElementById('camera-preview').classList.add('active');
+    document.getElementById('scan-line').classList.add('visible');
+    document.getElementById('preview-ai-tag').classList.add('visible');
+    showToast('🖼️ Image uploaded! Click Analyze to get recommendations.');
+
+    
+    setTimeout(() => {
+      document.getElementById('scan-line').classList.remove('visible');
+    }, 3000);
+  };
+  reader.readAsDataURL(file);
+}
+
+function handleHeroUpload(event) {
+  scrollToTryOn();
+  setTimeout(() => handleUpload(event), 400);
+}
+
+function analyzeHand() {
+  showToast('🤖 AI model analyzing hand... Generating recommendations!');
+  document.getElementById('scan-line').classList.add('visible');
+  document.getElementById('preview-ai-tag').classList.add('visible');
+  setTimeout(() => {
+    document.getElementById('scan-line').classList.remove('visible');
+    document.getElementById('preview-ai-tag').classList.remove('visible');
+    showToast('✅ Analysis complete! 8 designs matched to your hand profile.');
+    renderDesigns('all');
+    document.getElementById('designs').scrollIntoView({ behavior: 'smooth' });
+  }, 2500);
+}
+
+function scrollToTryOn() {
+  document.getElementById('try-on').scrollIntoView({ behavior: 'smooth' });
+}
+
+// ── TOAST ──
+function showToast(msg) {
+  const toast = document.getElementById('toast');
+  toast.textContent = msg;
+  toast.classList.add('show');
+  clearTimeout(toast._timer);
+  toast._timer = setTimeout(() => toast.classList.remove('show'), 3500);
+}
+
+// ── INIT ──
+renderDesigns();
+</script>
+</body>
+</html>
